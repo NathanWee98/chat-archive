@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+/* Wide, short phone screens whose status area sits on the right: controls stack in a rail there. */
+@custom-variant rail (@media (min-width: 445px) and (max-width: 620px) and (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1));
+
+/* Measured from the reference screenshots (1383×2034 px at 3×). Every visual constant lives here, so matching a reference screenshot means editing this block only. */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif;
+  --color-accent: #5285ee;
+  --color-link: #5b8def;
+  --color-quote: #9a6ade;
+  --color-local: #ffcf66;
+  --color-sheet: #1c1c1e;
+  --color-cell: #2c2c2e;
+  --color-sub: #8d8d93;
+  --color-line: #ffffff17;
+  --color-danger: #ff5a52;
+}
+:root {
+  --bubble-r: 16px;
+  --bubble-join: 5px; /* inner corners between grouped bubbles */
+  --msg-size: 14px;
+  --msg-line: 18.8px;
+  --time-size: 9.5px;
+  --head: 48px; /* header height under the safe area */
+  --rail: 0px; /* width reserved on the right */
+  --rail-top: 182px; /* first rail button; clears the system clock */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+@variant rail { :root { --head: 58px; --rail: max(85px, env(safe-area-inset-right, 0px)); } }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #000; }
+body { position: fixed; inset: 0; color: #fff; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+#root { height: var(--app-h, 100dvh); }
+button { touch-action: manipulation; }
+button, [role='button'], label { cursor: pointer; }
+@layer base { :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; } }
+[type='search']::-webkit-search-cancel-button { display: none; }
+
+.wall { background: #000; isolation: isolate; }
+.wall::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, transparent 25%, #212858 85%), linear-gradient(#482a29, #46273a 40%, #3f244c);
+  -webkit-mask: url('/wallpaper.svg') 0 0 / 462px; mask: url('/wallpaper.svg') 0 0 / 462px; }
+.wall.custom::before { -webkit-mask: none; mask: none; opacity: 0.8; background: var(--wall-img) center / cover; }
+
+.glass { background: #2b2b2ecc; -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); box-shadow: inset 0 0 0 0.5px #ffffff24, inset 0 0.5px 0 #ffffff30; }
+.pill { background: #281c29d9; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
+.scroller { overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
+
+.msg { font-size: var(--msg-size); line-height: var(--msg-line); overflow-wrap: anywhere; white-space: pre-wrap; }
+.bubble { position: relative; border-radius: var(--bubble-r); min-width: 0; -webkit-user-select: none; user-select: none; text-align: left; }
+/* --top and --bot are kept in step with the scroll position by lib/tint.ts. */
+.bubble.in { --top: #342331; --bot: #342331; background: linear-gradient(90deg, transparent, #242434) 0 0 / 340px 100%, linear-gradient(var(--top), var(--bot)); }
+.bubble.out { --top: #6c55f7; --bot: #6c55f7; background: linear-gradient(var(--top), var(--bot)); }
+.bubble.in:not(.first) { border-top-left-radius: var(--bubble-join); }
+.bubble.in:not(.last) { border-bottom-left-radius: var(--bubble-join); }
+.bubble.out:not(.first) { border-top-right-radius: var(--bubble-join); }
+.bubble.out:not(.last) { border-bottom-right-radius: var(--bubble-join); }
+.bubble:active { filter: brightness(1.12); }
+.tail { position: absolute; bottom: 0; width: 20px; height: 16.6px; z-index: -1; }
+.out > .tail { right: -5px; fill: var(--bot); }
+.in > .tail { left: -5px; fill: var(--bot); transform: scaleX(-1); }
+.bubble.last { z-index: 0; }
+
+@keyframes flash { 0%, 55% { background: #4c8dff38; } 100% { background: transparent; } }
+.flash { animation: flash 1.5s ease-out; }
+
+dialog { margin: 0; max-width: none; max-height: none; padding: 0; border: 0; color: inherit; background: transparent; overflow: clip; }
+dialog::backdrop { background: #0009; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] > .sheet { animation: rise 0.32s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  @keyframes rise { from { transform: translateY(100%); } }
+}
+input[type='date'], input[type='time'] { font-size: 17px; -webkit-appearance: none; appearance: none; }
+
+/* Incoming links are blue; outgoing ones stay white and underlined, as in Telegram. */
+.in .link, .in .file-name { color: var(--color-link); }
+.out .link { text-decoration: underline; text-underline-offset: 2px; }
+.quote { border-color: #fff; background: #ffffff1f; }
+.in .quote { border-color: var(--color-quote); background: #8e5dd326; }
+.in .quote-name { color: var(--color-quote); }
+.photo { border-radius: calc(var(--bubble-r) - 1px); }
+.below > .photo { border-top-left-radius: 0; border-top-right-radius: 0; }
+.above > .photo { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
